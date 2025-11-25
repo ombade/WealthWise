@@ -1,0 +1,270 @@
+{
+	"info": {
+		"_postman_id": "wealthwise-category-api-001",
+		"name": "WealthWise - Category API",
+		"description": "Complete Postman collection for testing CategoryController endpoints in the WealthWise expense-service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Seed Default Categories",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response contains success message\", function () {",
+							"    pm.expect(pm.response.text()).to.include(\"Categories seeded successfully\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/categories/seed",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories",
+						"seed"
+					]
+				},
+				"description": "This endpoint creates default categories in the database. Run this FIRST if your database is empty.\n\n**Expected Response:**\n- Status: 200 OK\n- Body: \"Categories seeded successfully\""
+			},
+			"response": []
+		},
+		{
+			"name": "2. Get All Categories",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is an array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('array');",
+							"});",
+							"",
+							"pm.test(\"Categories have required fields\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    if (jsonData.length > 0) {",
+							"        pm.expect(jsonData[0]).to.have.property('id');",
+							"        pm.expect(jsonData[0]).to.have.property('name');",
+							"        pm.expect(jsonData[0]).to.have.property('categoryType');",
+							"        ",
+							"        // Save first category ID for later use",
+							"        pm.environment.set(\"categoryId\", jsonData[0].id);",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/categories",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories"
+					]
+				},
+				"description": "Retrieves all categories from the database.\n\n**Expected Response:**\n- Status: 200 OK\n- Body: Array of category objects with fields: id, name, description, icon, color, categoryType, isDefault\n\n**Note:** This endpoint uses Redis caching for performance."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Get Default Categories",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is an array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('array');",
+							"});",
+							"",
+							"pm.test(\"All categories are default\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    jsonData.forEach(function(category) {",
+							"        pm.expect(category.isDefault).to.be.true;",
+							"    });",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/categories/default",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories",
+						"default"
+					]
+				},
+				"description": "Retrieves only categories marked as default (isDefault: true).\n\n**Expected Response:**\n- Status: 200 OK\n- Body: Filtered array of default category objects\n\n**Expected Categories:**\n- Food & Dining, Transportation, Shopping, Entertainment, Healthcare, Utilities, Salary, Investment, Other"
+			},
+			"response": []
+		},
+		{
+			"name": "4. Get Category by ID (Valid)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response is a category object\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.be.an('object');",
+							"    pm.expect(jsonData).to.have.property('id');",
+							"    pm.expect(jsonData).to.have.property('name');",
+							"});",
+							"",
+							"pm.test(\"ID matches request\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    var categoryId = pm.environment.get(\"categoryId\");",
+							"    if (categoryId) {",
+							"        pm.expect(jsonData.id).to.equal(categoryId);",
+							"    }",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories",
+						"{{categoryId}}"
+					]
+				},
+				"description": "Retrieves a specific category using its UUID.\n\n**Prerequisites:**\n- Run \"Get All Categories\" first to get a valid category ID\n- The categoryId variable will be automatically set\n\n**Expected Response:**\n- Status: 200 OK\n- Body: Single category object"
+			},
+			"response": []
+		},
+		{
+			"name": "5. Get Category by ID (Invalid)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code indicates error\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([404, 500]);",
+							"});",
+							"",
+							"pm.test(\"Error message present\", function () {",
+							"    pm.expect(pm.response.text()).to.include(\"not found\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/v1/categories/00000000-0000-0000-0000-000000000000",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"v1",
+						"categories",
+						"00000000-0000-0000-0000-000000000000"
+					]
+				},
+				"description": "Tests error handling for a non-existent category ID.\n\n**Expected Response:**\n- Status: 500 Internal Server Error\n- Body: Error message indicating category not found"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8082",
+			"type": "string"
+		},
+		{
+			"key": "categoryId",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+

@@ -1,0 +1,58 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: financial-tools-service
+  
+  cache:
+    type: simple
+    cache-names: stock-prices,technical-indicators,fundamental-data
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+# Yahoo Finance Configuration
+yahoo-finance:
+  base-url: https://query1.finance.yahoo.com
+  timeout: 10000
+
+# SerpAPI Configuration (for web search)
+serpapi:
+  key: ${SERPAPI_KEY:}
+  base-url: https://serpapi.com
+
+# Cache Configuration
+cache:
+  ttl:
+    stock-price: 300 # 5 minutes
+    technical-indicators: 600 # 10 minutes
+    fundamental-data: 3600 # 1 hour
+    news: 1800 # 30 minutes
+
+# Technical Analysis Configuration
+technical-analysis:
+  rsi:
+    period: 14
+  macd:
+    fast-period: 12
+    slow-period: 26
+    signal-period: 9
+  bollinger-bands:
+    period: 20
+    std-dev: 2
+  moving-average:
+    sma-period: 50
+    ema-period: 20
+
+# Logging
+logging:
+  level:
+    com.wealthwise.financialtools: DEBUG
+    org.springframework.web: INFO

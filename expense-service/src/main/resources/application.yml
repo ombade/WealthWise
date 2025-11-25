@@ -1,0 +1,104 @@
+server:
+  port: 8082
+  error:
+    whitelabel:
+      enabled: false  # Disable Whitelabel Error Page
+
+spring:
+  application:
+    name: expense-service
+  datasource:
+    url: jdbc:postgresql://ep-delicate-bird-a4z2xjco-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+    username: neondb_owner
+    password: npg_Tz9n7XHRylPN
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  # Redis Configuration (Optional - service will work without it, but caching will be disabled)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 60000
+  autoconfigure:
+    exclude: []  # Keep Redis auto-configuration, but it will fail gracefully if not available
+  
+  # Kafka Configuration (Optional - service will work without it, but events won't be published)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: expense-service-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+  
+
+# Eureka Configuration
+eureka:
+  client:
+    enabled: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    # If Eureka is down, service will still start but won't register
+    healthcheck:
+      enabled: true
+    # Don't fail startup if Eureka is unavailable
+    should-enforce-registration-at-init: false
+    should-unregister-on-shutdown: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    # Health check path for Eureka
+    health-check-url-path: /actuator/health
+
+# Kafka Topics
+kafka:
+  topics:
+    expense-created: expense-created-topic
+    expense-updated: expense-updated-topic
+    expense-deleted: expense-deleted-topic
+    budget-alert: budget-alert-topic
+
+# Actuator Configuration (Required for Eureka health checks)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Logging
+logging:
+  level:
+    com.wealthwise: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.redis: INFO

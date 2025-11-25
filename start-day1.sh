@@ -1,76 +1,108 @@
 #!/bin/bash
 
-# WealthWise Day 1 - Startup Script
-# This script starts all Day 1 services in the correct order
-
 set -e
 
-echo "🚀 Starting WealthWise Day 1 Services..."
+SESSION="wealthwise"
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+echo "🚀 Starting WealthWise Day 1 Services (tmux version)..."
 echo ""
 
-# Colors for output
-GREEN='\033[0.32m'
+# Colors
+GREEN='\033[0;32m'
 BLUE='\033[0;34m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+NC='\033[0m'
 
-# Step 1: Start Docker infrastructure
-echo -e "${BLUE}📦 Step 1: Starting Docker Infrastructure (Redis, Kafka, MinIO)...${NC}"
-docker-compose up -d
-echo -e "${GREEN}✅ Docker services started${NC}"
+echo -e "${BLUE}📦 Step 1: Starting Docker Infrastructure...${NC}"
+docker compose up -d
+echo -e "${GREEN}✅ Docker started${NC}"
 echo ""
-sleep 5
 
-# Step 2: Start Eureka Server
-echo -e "${BLUE}🔍 Step 2: Starting Eureka Server...${NC}"
-cd infrastructure/eureka-server
-gnome-terminal -- bash -c "./mvnw spring-boot:run; exec bash" &
-EUREKA_PID=$!
-echo -e "${GREEN}✅ Eureka Server starting... (Terminal opened)${NC}"
-echo "   Access Eureka Dashboard at: http://localhost:8761"
-echo ""
-sleep 15
+#######################################################
+# Safely kill old tmux session (fixes the set -e issue)
+#######################################################
+set +e
+if tmux has-session -t $SESSION 2>/dev/null; then
+    echo "🛑 Existing tmux session found — killing it..."
+    tmux kill-session -t $SESSION
+fi
+set -e
 
-# Step 3: Start User Service
-echo -e "${BLUE}👤 Step 3: Starting User Service...${NC}"
-cd ../../user-service
-gnome-terminal -- bash -c "./mvnw spring-boot:run; exec bash" &
-USER_PID=$!
-echo -e "${GREEN}✅ User Service starting... (Terminal opened)${NC}"
-echo "   User Service will run on: http://localhost:8081"
-echo ""
-sleep 10
+echo -e "${BLUE}🧪 Creating tmux session: $SESSION${NC}"
+tmux new-session -d -s $SESSION
 
-# Step 4: Start API Gateway
-echo -e "${BLUE}🌐 Step 4: Starting API Gateway...${NC}"
-cd ../infrastructure/api-gateway
-gnome-terminal -- bash -c "./mvnw spring-boot:run; exec bash" &
-GATEWAY_PID=$!
-echo -e "${GREEN}✅ API Gateway starting... (Terminal opened)${NC}"
-echo "   API Gateway running on: http://localhost:8080"
-echo ""
-sleep 10
+#############################################
+# Window 0: Eureka Server
+#############################################
+tmux rename-window -t $SESSION:0 'eureka'
+tmux send-keys -t $SESSION:0 \
+"cd $ROOT_DIR/infrastructure/eureka-server && ./mvnw spring-boot:run" C-m
 
-# Summary
-echo -e "${GREEN}════════════════════════════════════════════════${NC}"
-echo -e "${GREEN}✅ All Day 1 Services Started Successfully!${NC}"
-echo -e "${GREEN}════════════════════════════════════════════════${NC}"
+#############################################
+# Window 1: User Service
+#############################################
+tmux new-window -t $SESSION:1 -n 'user'
+tmux send-keys -t $SESSION:1 \
+"cd $ROOT_DIR/user-service && ./mvnw spring-boot:run" C-m
+
+#############################################
+# Window 2: Expense Service
+#############################################
+tmux new-window -t $SESSION:2 -n 'expense'
+tmux send-keys -t $SESSION:2 \
+"cd $ROOT_DIR/expense-service && ./mvnw spring-boot:run" C-m
+
+#############################################
+# Window 3: API Gateway
+#############################################
+tmux new-window -t $SESSION:3 -n 'gateway'
+tmux send-keys -t $SESSION:3 \
+"cd $ROOT_DIR/infrastructure/api-gateway && ./mvnw spring-boot:run" C-m
+
+#############################################
+# Window 4: Document RAG Service
+#############################################
+tmux new-window -t $SESSION:4 -n 'doc-rag'
+tmux send-keys -t $SESSION:4 \
+"cd $ROOT_DIR/services/document-rag-service && ./mvnw spring-boot:run" C-m
+
+#############################################
+# Window 5: Financial Tools Service
+#############################################
+tmux new-window -t $SESSION:5 -n 'fin-tools'
+tmux send-keys -t $SESSION:5 \
+"cd $ROOT_DIR/services/financial-tools-service && ./mvnw spring-boot:run" C-m
+
+#############################################
+# Window 6: Frontend (Vite)
+#############################################
+tmux new-window -t $SESSION:6 -n 'frontend'
+tmux send-keys -t $SESSION:6 \
+"cd $ROOT_DIR/frontend && npm run dev" C-m
+
+#######################################################
+# Final Instructions
+#######################################################
+
 echo ""
-echo "📊 Service Status:"
-echo "  • Eureka Server:     http://localhost:8761"
-echo "  • API Gateway:       http://localhost:8080"
-echo "  • User Service:      http://localhost:8081"
-echo "  • Redis:             localhost:6379"
-echo "  • Kafka:             localhost:9092"
-echo "  • MinIO Console:     http://localhost:9001"
+echo -e "${GREEN}=================================================${NC}"
+echo -e "${GREEN}   ✅ All Services Launched in tmux Session     ${NC}"
+echo -e "${GREEN}=================================================${NC}"
 echo ""
-echo "🧪 Test Authentication:"
-echo "  curl -X POST http://localhost:8080/api/v1/auth/register \\"
-echo "    -H 'Content-Type: application/json' \\"
-echo "    -d '{\"email\":\"test@example.com\",\"password\":\"password123\",\"firstName\":\"Test\",\"lastName\":\"User\"}'"
+echo "🔍 Use these commands:"
+echo "   ➤ Open logs:        tmux attach -t $SESSION"
+echo "   ➤ Switch windows:   Ctrl + b, then 0–6"
+echo "   ➤ Detach:           Ctrl + b, then d"
+echo "   ➤ Kill all:         tmux kill-session -t $SESSION"
 echo ""
-echo -e "${BLUE}📝 Check Eureka Dashboard to see all registered services${NC}"
+echo "📋 Services:"
+echo "   0: Eureka Server (8761)"
+echo "   1: User Service (8081)"
+echo "   2: Expense Service (8082)"
+echo "   3: API Gateway (8080)"
+echo "   4: Document RAG Service (8084)"
+echo "   5: Financial Tools Service (8085)"
+echo "   6: Frontend (5173)"
 echo ""
-echo "To stop all services:"
-echo "  - Close terminal windows"
-echo "  - Run: docker-compose down"
+
+tmux attach-session -t $SESSION

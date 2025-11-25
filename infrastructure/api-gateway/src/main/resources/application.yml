@@ -1,5 +1,8 @@
 server:
   port: 8080
+  error:
+    whitelabel:
+      enabled: false  # Disable Whitelabel Error Page
 
 spring:
   application:
@@ -19,13 +22,14 @@ spring:
           filters:
             - StripPrefix=0
         
-        # Expense Service routes (for later)
+        # Expense Service routes
         - id: expense-service
           uri: lb://expense-service
           predicates:
-            - Path=/api/v1/expenses/**, /api/v1/budgets/**
+            - Path=/api/v1/expenses/**, /api/v1/budgets/**, /api/v1/categories/**
           filters:
             - StripPrefix=0
+          # Fallback configuration - will return proper error if service unavailable
         
         # Stock Service routes (for later)
         - id: stock-service
@@ -42,6 +46,16 @@ spring:
             - Path=/api/v1/ai/**
           filters:
             - StripPrefix=0
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5173,http://localhost:3000"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+            maxAge: 3600
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin
 
 eureka:
   client:
@@ -60,3 +74,4 @@ logging:
   level:
     org.springframework.cloud.gateway: DEBUG
     reactor.netty: INFO
+    org.springframework.web: DEBUG
