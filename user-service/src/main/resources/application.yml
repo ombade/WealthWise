@@ -33,7 +33,7 @@ spring:
 
 eureka:
   client:
-    enabled: false  # Disable until Eureka server is running
+    enabled: true  # Enable Eureka client
     service-url:
       defaultZone: http://localhost:8761/eureka/
     register-with-eureka: true
@@ -41,6 +41,11 @@ eureka:
   instance:
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${random.value}
+
+# JWT Configuration
+jwt:
+  secret: wealthwise-secret-key-for-jwt-token-generation-and-validation-2024
+  expiration: 3600000  # 1 hour in milliseconds
 
 logging:
   level:

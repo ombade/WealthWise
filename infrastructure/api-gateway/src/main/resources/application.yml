@@ -1,0 +1,62 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # User Service routes
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/auth/**, /api/v1/users/**
+          filters:
+            - StripPrefix=0
+        
+        # Expense Service routes (for later)
+        - id: expense-service
+          uri: lb://expense-service
+          predicates:
+            - Path=/api/v1/expenses/**, /api/v1/budgets/**
+          filters:
+            - StripPrefix=0
+        
+        # Stock Service routes (for later)
+        - id: stock-service
+          uri: lb://stock-service
+          predicates:
+            - Path=/api/v1/portfolios/**, /api/v1/stocks/**
+          filters:
+            - StripPrefix=0
+        
+        # AI Service routes (for later)
+        - id: ai-service
+          uri: lb://ai-service
+          predicates:
+            - Path=/api/v1/ai/**
+          filters:
+            - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+# JWT Configuration
+jwt:
+  secret: wealthwise-secret-key-for-jwt-token-generation-and-validation-2024
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty: INFO
