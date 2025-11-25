@@ -1,0 +1,49 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+
+  datasource:
+    # ✅ Correct JDBC URL for Neon (NO username/password inside the URL)
+    url: jdbc:postgresql://ep-orange-river-a46op6gu-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require&target_session_attrs=read-write
+    username: neondb_owner
+    password: npg_e4vG0saJXtFP
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update  # Auto-create tables for now
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: false  # Disable for now, enable later with proper migrations
+
+eureka:
+  client:
+    enabled: false  # Disable until Eureka server is running
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+logging:
+  level:
+    com.wealthwise: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

@@ -1,0 +1,20 @@
+ Hello 
+so basically i want to make the java project to put into the resume and also for the great learning which should cover all the points from java and impress the interview using my techical and realworld problem solving skills
+so basically i have gather some points i need to work on 
+spring ai as tthe market need it , db operation and also transtion control few knowledge of the microservice , docker ,spring boot etc 
+the project should follow all the std industry pratice , SOLID ,DRY etc principle and should have modular artch
+
+
+ what i was thinking the project be from fintech 
+at looking at the art and project feel like it should be made by sde 2 or sde 3 
+for data i use the pipedream automation to fetch my mail or manully puting my groww statement and the bank statement
+
+lets be Pratical and to the point i have make the fincial app that help the users in following points 
+1. cridit and debit books where user can add and delete the expance maulaly and  expance tracker 
+2. data visulation basically data exation from the pdf using stock and the bank statements 
+3. a chatbot that give the overview and all from my data and all 
+4. stock market section shows the data of my current potfiol and anyzile my stock using ai and market research and the using fincual and techical anasisle 
+
+
+
+give the plan and artch for the same and add your points also and assume the data  as per your need 
